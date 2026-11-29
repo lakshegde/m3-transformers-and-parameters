@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-theme="paper"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · Large Language Models · Practical Reference</title>
+<style>
+:root{color-scheme:light;--bg:#f4f0e6;--panel:#fbf8f1;--ink:#1c2b2a;--muted:#63736e;--line:#ddd6c4;--accent:#0e7c6b;--soft:#e0eee8}html[data-theme=night]{color-scheme:dark;--bg:#101716;--panel:#1b2927;--ink:#e6efeb;--muted:#a0b0aa;--line:#344640;--accent:#55c7ae;--soft:#213a34}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}header{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 5%;display:flex;align-items:center;justify-content:space-between;z-index:3}button,input{font:inherit}button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel);color:var(--ink);cursor:pointer}main{max-width:1250px;margin:auto;padding:24px}h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:8px 0}h2{font-size:21px;line-height:1.25;margin:8px 0}h3{font-size:13px;margin:0;color:var(--accent)}p{margin:8px 0}.eyebrow,small,.muted{color:var(--muted);font-size:12px}.eyebrow{letter-spacing:.06em;font-weight:600}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}nav a{color:var(--accent);padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none}section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;scroll-margin-top:80px;margin:12px 0}.flow{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0;align-items:center}.flow span{background:var(--soft);border-radius:7px;padding:7px 10px;font-size:13px}.flow span:not(:last-child):after{content:" →";color:var(--accent)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>div{border-top:1px solid var(--line);padding-top:9px}details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer;font-weight:600;color:var(--accent)}label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input{accent-color:var(--accent)}small{float:right;margin-top:12px}code{overflow-wrap:anywhere}pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:10px 0}aside{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--soft);margin:12px 0}.calc{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.calc label{display:block}.calc input{width:100%;max-width:180px}output{font-weight:700;color:var(--accent)}@media(max-width:600px){main{padding:14px}section{padding:15px}.pair{grid-template-columns:1fr}small{float:none;display:block;margin:0}nav a{flex:1;text-align:center}header{padding:10px 14px}}@media print{header{position:static}button,nav,label{display:none}section{break-inside:avoid}}
+</style>
+<style>.viz{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.viz svg{display:block;width:100%;max-width:620px;height:auto;margin:auto;color:var(--ink)}.viz svg text{fill:currentColor;font-family:system-ui,sans-serif}.stats{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin:10px 0}.stats strong{display:block;font-size:20px;color:var(--accent)}.stats span{font-size:12px;color:var(--muted)}.viz figcaption{font-size:12px;color:var(--muted);text-align:center}.calc input[type=range]{max-width:260px;width:100%}.calc select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px;border-radius:6px}</style>
+<style>
+small{float:none;display:block;margin:0}.review{margin-top:4px}
+.meter{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:0 auto 8px;max-width:500px}
+.meter span{display:block;height:100%;background:var(--accent)}
+.patch-grid{aspect-ratio:1;width:min(100%,220px);margin:0 auto 10px;border:1px solid var(--accent);
+background-image:linear-gradient(to right,var(--accent) 1px,transparent 1px),linear-gradient(to bottom,var(--accent) 1px,transparent 1px);background-color:var(--soft)}
+header b{padding-right:12px}header button{flex:none;min-height:44px}.calc label{font-size:.94rem}
+@media(max-width:600px){.calc{align-items:flex-start}.flow span{padding:5px 8px}.viz{margin-inline:0}header b{line-height:1.25}}
+</style>
+</head><body>
+<header><b>M3 · Large Language Models <span style="color:var(--accent)">/ Practical Reference</span></b>
+<button id="theme" type="button" aria-pressed="false">Night theme</button></header>
+<main><div class="eyebrow">MODULE 03 · QUICK REFERENCE</div>
+<h1>From prompt text to the next token</h1><p>A practical review of tokenization, Transformer internals, decoding and serving.</p>
+<p class="muted" id="progress" aria-live="polite">0/3 reviewed</p>
+<nav aria-label="Sections"><a href="#tokens">Tokenizers</a><a href="#transformer">Transformer</a><a href="#decoding">Decoding</a><a href="#playground">Playground</a><a href="#comparison">Comparison</a><a href="#project">Project</a></nav>
+<section id="tokens"><h2>Tokenizers and learned representations</h2><p class="muted">Follow text from normalization to token IDs, embeddings and vocabulary logits.</p>
+<div class="flow"><span>Text</span><span>Normalize and segment</span><span>Token IDs</span><span>Embedding lookup</span><span>Vocabulary logits</span></div>
+<div class="pair"><div><h3>Core concepts</h3><p>BPE learns ranked merges. WordPiece typically uses longest matching vocabulary pieces. SentencePiece can train BPE or unigram segmentation on raw text under a configured normalization policy.</p></div><div><h3>Engineering implications</h3><p>A vocabulary of 50,000 with width 768 needs 38.4 million embedding weights. Tying the LM head reuses that table, while each vocabulary logit still needs a score.</p></div></div>
+<h3>Worked Python example</h3><pre><code>from math import exp, log
+
+hidden = (1, 2)
+head = [(1, 0), (0, 1), (1, 1)]
+logits = [sum(a*b for a, b in zip(hidden, row)) for row in head]
+weights = [exp(z - max(logits)) for z in logits]
+p = [w / sum(weights) for w in weights]
+print(&quot;logits:&quot;, logits)
+print(f&quot;target 1 loss: {-log(p[1]):.4f} nats&quot;)</code></pre>
+<h3>Expected output</h3><pre><code>logits: [1, 2, 3]
+target 1 loss: 1.4076 nats</code></pre>
+<details><summary>Active recall</summary><p><b>Why can two tokenizers with the same vocabulary size be incompatible?</b></p><p>The checkpoint associates particular pieces with specific embedding and output rows. Different IDs or boundaries change the meaning of the tensors.</p></details>
+<details><summary>Engineering checks</summary><p>Version the tokenizer and chat template alongside the checkpoint. Test special tokens, normalization, round trips, non-English input and formatting-sensitive code.</p></details>
+<label class="review"><input type="checkbox" data-id="tokens"> Reviewed</label></section>
+<section id="transformer"><h2>Transformer blocks and attention</h2><p class="muted">Distinguish token mixing, feature transforms and the shortcut that carries the residual stream.</p>
+<div class="flow"><span>Token states</span><span>Causal attention</span><span>Residual add</span><span>Position-wise FFN</span><span>Residual add</span></div>
+<div class="pair"><div><h3>Core concepts</h3><p>Scaled dot-product attention uses softmax(QKᵀ/√dₖ + mask)V. A causal row excludes later keys. Encoder–decoders cross-attend to source states; decoder-only stacks can hold prompt and generated tokens in one causal stream.</p></div><div><h3>Engineering implications</h3><p>A bias-free dense FFN uses 2ddff weights, while SwiGLU uses 3ddff at the same widths. Pre-norm preserves a direct identity contribution inside the residual stack. LayerNorm centers features; RMSNorm rescales without centering.</p></div></div>
+<h3>Worked Python example</h3><pre><code>from math import exp, sqrt
+
+scores = [1/sqrt(2), 0]
+values = [2, 4]
+for keep in ([True, True], [True, False]):
+    allowed = [z for z, ok in zip(scores, keep) if ok]
+    weights = [exp(z-max(allowed)) if ok else 0
+               for z, ok in zip(scores, keep)]
+    print(round(sum(w*v for w, v in zip(weights, values))/sum(weights), 4))</code></pre>
+<h3>Expected output</h3><pre><code>2.6605
+2.0</code></pre>
+<details><summary>Active recall</summary><p><b>Why does setting a masked logit to zero still leak information?</b></p><p>Zero is finite, so softmax can give the blocked key positive weight. Apply exclusion before normalization.</p></details>
+<details><summary>Engineering checks</summary><p>Verify the causal mask with two sequences that share a prefix but have different suffixes. Compare prefix logits, then test padding and fully masked rows.</p></details>
+<label class="review"><input type="checkbox" data-id="transformer"> Reviewed</label></section>
+<section id="decoding"><h2>Decoding controls and API budgets</h2><p class="muted">Connect logits and sampling to context, billing and response validation.</p>
+<div class="flow"><span>Logits</span><span>Repetition adjustment</span><span>Temperature</span><span>Top-k or top-p</span><span>Sample and validate</span></div>
+<div class="pair"><div><h3>Core concepts</h3><p>Temperature rescales logits, top-k caps candidate count, and top-p keeps the smallest ranked set that reaches the probability threshold. Presence and frequency penalties act on observed token history. A provider defines supported controls and their order.</p></div><div><h3>Engineering implications</h3><p>With an 8,192-token window, reserve 768 for output and 2,688 for instructions, history and query. Evidence has 4,736 tokens before any remaining message overhead. Track time to first token, output rate and completion status.</p></div></div>
+<h3>Worked Python example</h3><pre><code>p = [0.55, 0.25, 0.12, 0.08]
+threshold = 0.81
+kept = []
+for score in sorted(p, reverse=True):
+    kept.append(score)
+    if sum(kept) &gt;= threshold:
+        break
+print(&quot;retained:&quot;, len(kept))
+print(&quot;renormalized:&quot;, [round(x/sum(kept), 4) for x in kept])</code></pre>
+<h3>Expected output</h3><pre><code>retained: 3
+renormalized: [0.5978, 0.2717, 0.1304]</code></pre>
+<details><summary>Active recall</summary><p><b>Why can a successful HTTP response still fail the application?</b></p><p>The output may be truncated, refused or missing required fields. Inspect the terminal state and validate complete results before downstream use.</p></details>
+<details><summary>Engineering checks</summary><p>Measure actual token use by route, reserve output before packing evidence, and compare checkpoint quality and latency under the same workload. Check data placement and distribution terms before choosing hosted or self-hosted inference.</p></details>
+<label class="review"><input type="checkbox" data-id="decoding"> Reviewed</label></section>
+<aside id="playground" aria-labelledby="playground-title"><h2 id="playground-title">KV-cache playground</h2>
+<p>One unpadded sequence, 24 layers, head width 64 and 16-bit cache values.</p>
+<div class="calc"><label>Context tokens <output id="size-label" for="size"></output>
+<input id="size" type="range" min="1024" max="32768" step="1024" value="4096"></label>
+<label>KV heads <select id="mode"><option>1</option><option selected>8</option><option>16</option><option>32</option></select></label></div>
+<p>Raw key/value storage <output id="result" for="size mode" aria-live="polite"></output></p>
+<figure class="viz"><div class="meter" id="meter" aria-hidden="true"><span></span></div><figcaption>Relative to 6 GiB, the largest setting in this playground. Model weights and runtime buffers are additional.</figcaption></figure></aside>
+<section id="comparison"><h2>Training vs. inference</h2>
+<div class="pair"><div><h3>Training</h3><p>Use shifted targets and masked token positions to optimize cross-entropy. Perplexity is exp(mean token loss) under compatible tokenization.</p></div><div><h3>Inference</h3><p>Prefill once, then decode from cached keys and values. Budget input, reserved output and concurrency. Compare GPT, Llama and Mistral at the specific checkpoint and deployment level.</p></div></div>
+<details><summary>Where does KV memory grow?</summary><p>It grows with layers, sequence length, KV heads, head width, precision and active sequences. Grouped-query attention stores fewer KV heads than ordinary multi-head attention at the same query width.</p></details></section>
+<section id="project"><div class="eyebrow">CODEBASE · <code>m3-transformers-and-parameters</code></div><h2>Project · Repository layout, results &amp; CLI</h2><p class="muted">Standalone PyTorch codebase managed with <code>uv</code> (Python 3.12).</p><div class="pair"><div><h3>Module Mapping &amp; Observed Outputs</h3><p><code>src/m3_genai/decoding/</code> → Temperature (<code>T=0.1</code> top-3 <code>[0.9997, 0.0003, 0.0]</code> vs <code>T=1.2</code> <code>[0.4365, 0.2241, 0.1359]</code>), Top-k, Top-p (<code>1, 2, 3</code>)<br><code>src/m3_genai/transformer_encoder/</code> → Bidirectional <code>MultiHeadAttention</code> + SST-2<br><code>src/m3_genai/transformer_decoder/</code> → <code>CausalSelfAttention</code> + <code>generate()</code></p></div><div><h3>Why PyTorch Here (vs. Keras)</h3><p>M3 uses PyTorch end-to-end for explicit 4D attention score masking (<code>(B, H, T, T)</code>), lower-triangular <code>tril</code> causal buffers, shifted cross-entropy (<code>ignore_index=pad</code>), and custom autoregressive generation loops.</p></div></div><h3>Setup &amp; Run Commands</h3><pre><code>uv sync
+uv run python scripts/run_decoding_params.py --config configs/model_parameters.yaml
+uv run python scripts/run_encoder.py --config configs/transformer_encoder.yaml
+uv run python scripts/run_decoder.py --config configs/transformer_decoder.yaml
+make lint &amp;&amp; make test</code></pre></section>
+</main>
+<script>const prefix = "m3-summary-";
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const theme = $("theme");
+function saved(key) { try { return localStorage.getItem(key); } catch (error) { return null; } }
+function save(key, value) { try { localStorage.setItem(key, value); } catch (error) {} }
+function setTheme(value) {
+  root.dataset.theme = value;
+  theme.setAttribute("aria-pressed", String(value === "night"));
+}
+setTheme(saved(prefix + "theme") === "night" ? "night" : "paper");
+theme.onclick = () => {
+  const value = root.dataset.theme === "night" ? "paper" : "night";
+  setTheme(value);
+  save(prefix + "theme", value);
+};
+const checks = [...document.querySelectorAll("[data-id]")];
+function updateProgress() {
+  $("progress").textContent = checks.filter(check => check.checked).length + "/" + checks.length + " reviewed";
+}
+for (const check of checks) {
+  const key = prefix + check.dataset.id;
+  check.checked = saved(key) === "1";
+  check.onchange = () => { save(key, check.checked ? "1" : "0"); updateProgress(); };
+}
+updateProgress();
+const size = $("size"), mode = $("mode"), result = $("result"), meter = $("meter");
+function calculate() {
+  const value = size.valueAsNumber;
+  $("size-label").textContent = value.toLocaleString();
+  const mib = 2 * 24 * value * Number(mode.value) * 64 * 2 / 2**20;
+  result.textContent = mib.toLocaleString(undefined, {maximumFractionDigits: 2}) + " MiB";
+  meter.firstElementChild.style.width = Math.min(100, mib / 6144 * 100) + "%";
+}
+size.oninput = mode.onchange = calculate;
+calculate();</script>
+</body></html>

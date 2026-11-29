@@ -1,0 +1,14 @@
+seed: 42
+artifacts_dir: artifacts/encoder
+tokenizer_name: distilbert-base-cased
+dataset_name: glue
+dataset_config: sst2
+batch_size: 32
+epochs: 4
+learning_rate: 0.0005
+d_k: 16
+d_model: 64
+n_heads: 4
+n_layers: 2
+n_classes: 2
+dropout: 0.1

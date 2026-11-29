@@ -1,0 +1,9 @@
+seed: 42
+artifacts_dir: artifacts/decoding
+hf_model_id: google/gemma-2b
+groq_model_id: llama-3.1-8b-instant
+prompt: "Explain why attention scaling by sqrt(d_k) stabilizes transformer training in two sentences."
+temperatures: [0.1, 0.6, 1.0, 1.2]
+top_k_values: [2, 4, 6, 8]
+top_p_values: [0.5, 0.7, 0.8, 0.85]
+max_new_tokens: 128
